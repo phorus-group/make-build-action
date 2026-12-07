@@ -1,0 +1,77 @@
+name: Make Build Action
+description: A GitHub Action to build an autotools or make project on a macOS runner
+
+inputs:
+  working-directory:
+    description: "Directory with the configure script or Makefile"
+    required: false
+    default: "."
+  brew-packages:
+    description: "Space-separated Homebrew packages to install before the build"
+    required: false
+    default: ""
+  configure-options:
+    description: "Space-separated options passed to configure"
+    required: false
+    default: ""
+  make-targets:
+    description: "Space-separated make targets. Empty runs the default target"
+    required: false
+    default: ""
+  build-directory:
+    description: "Directory where configure and make run, relative to working-directory"
+    required: false
+    default: "build"
+  install-directory:
+    description: "When set, make install runs with DESTDIR set to this directory"
+    required: false
+    default: ""
+  artifact-name:
+    description: "Name of the uploaded build artifact"
+    required: false
+    default: "make-build"
+
+runs:
+  using: composite
+  steps:
+    - name: "Install Homebrew packages"
+      if: ${{ inputs.brew-packages != '' }}
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.brew-packages }}
+      run: |
+        read -r -a packages <<< "$PACKAGES"
+        brew install "${packages[@]}"
+
+    - name: "Run configure and make"
+      id: build
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        SOURCE_DIR: "."
+        BUILD_DIR: ${{ inputs.build-directory }}
+        CONFIGURE_OPTIONS: ${{ inputs.configure-options }}
+        MAKE_TARGETS: ${{ inputs.make-targets }}
+        INSTALL_DIR: ${{ inputs.install-directory }}
+      run: |
+        start=$(date +%s)
+        "$GITHUB_ACTION_PATH/scripts/build.sh"
+        echo "seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
+
+    - name: "Report build"
+      if: ${{ !cancelled() }}
+      shell: bash
+      run: |
+        echo "## Make build" >> "$GITHUB_STEP_SUMMARY"
+        echo "| Metric | Value |" >> "$GITHUB_STEP_SUMMARY"
+        echo "| --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+        echo "| Result | ${{ steps.build.outcome }} |" >> "$GITHUB_STEP_SUMMARY"
+        echo "| Seconds | ${{ steps.build.outputs.seconds }} |" >> "$GITHUB_STEP_SUMMARY"
+        echo "| Free disk | $(df -h . | awk 'NR==2 {print $4}') |" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: "Upload build artifact"
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ inputs.install-directory != '' && inputs.install-directory || format('{0}/{1}', inputs.working-directory, inputs.build-directory) }}
+        if-no-files-found: error

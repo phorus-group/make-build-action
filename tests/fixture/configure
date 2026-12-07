@@ -1,0 +1,4 @@
+#!/bin/sh
+src="$(dirname "$0")"
+printf 'SRC = %s\nOPTS = %s\n' "$src" "$*" > Makefile.vars
+cp "$src/Makefile.in" Makefile

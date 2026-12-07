@@ -1,0 +1,12 @@
+include Makefile.vars
+
+all: hello
+
+hello: $(SRC)/hello.c
+	$(CC) -o $@ $<
+
+extra:
+	echo "$(OPTS)" > extra.txt
+
+install: hello
+	mkdir -p $(DESTDIR)/bin && cp hello $(DESTDIR)/bin/hello
