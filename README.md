@@ -23,7 +23,9 @@ GitHub Action that builds an autotools or make project on a macOS runner and upl
 - Runs `make -j<CPUs>` with the targets of `make-targets`, or the default target.
 - Runs `make install` with `DESTDIR` set to `install-directory`, when it is set.
 - Writes the result, the build time and the free disk space to the step summary.
-- Uploads `install-directory`, or the build directory without it, as the artifact `artifact-name`.
+- Packs `install-directory`, or the build directory without it, into `<artifact-name>.tar` and
+  uploads it as the artifact `artifact-name`. The tar file keeps the file modes, which an artifact
+  zip does not.
 
 The shell lines use options that BSD and GNU tools share, and run with the `bash` 3.2 of macOS.
 

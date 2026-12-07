@@ -69,9 +69,16 @@ runs:
         echo "| Seconds | ${{ steps.build.outputs.seconds }} |" >> "$GITHUB_STEP_SUMMARY"
         echo "| Free disk | $(df -h . | awk 'NR==2 {print $4}') |" >> "$GITHUB_STEP_SUMMARY"
 
+    - name: "Pack build output"
+      shell: bash
+      env:
+        OUTPUT_DIR: ${{ inputs.install-directory != '' && inputs.install-directory || format('{0}/{1}', inputs.working-directory, inputs.build-directory) }}
+        ARCHIVE: ${{ runner.temp }}/${{ inputs.artifact-name }}.tar
+      run: tar -cf "$ARCHIVE" -C "$OUTPUT_DIR" .
+
     - name: "Upload build artifact"
       uses: actions/upload-artifact@v4
       with:
         name: ${{ inputs.artifact-name }}
-        path: ${{ inputs.install-directory != '' && inputs.install-directory || format('{0}/{1}', inputs.working-directory, inputs.build-directory) }}
+        path: ${{ runner.temp }}/${{ inputs.artifact-name }}.tar
         if-no-files-found: error
