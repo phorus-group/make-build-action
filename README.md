@@ -34,8 +34,8 @@ The shell lines use options that BSD and GNU tools share, and run with the `bash
 ```yaml
 - uses: phorus-group/make-build-action@main
   with:
-    brew-packages: bison mingw-w64
-    configure-options: --enable-archs=i386,x86_64 --without-x --without-wayland
+    brew-packages: pkg-config
+    configure-options: --enable-static --disable-docs
     install-directory: dist
 ```
 
