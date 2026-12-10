@@ -39,9 +39,7 @@ runs:
       shell: bash
       env:
         PACKAGES: ${{ inputs.brew-packages }}
-      run: |
-        read -r -a packages <<< "$PACKAGES"
-        brew install "${packages[@]}"
+      run: '"$GITHUB_ACTION_PATH/scripts/brew.sh"'
 
     - name: "Run configure and make"
       id: build
