@@ -8,26 +8,11 @@ GitHub Action that builds an autotools or make project on a macOS runner and upl
 
 ## Table of contents
 
-- [What this action does](#what-this-action-does)
 - [Usage](#usage)
 - [Inputs](#inputs)
 - [Building and contributing](#building-and-contributing)
 
 ---
-
-## What this action does
-
-- Installs the Homebrew packages of `brew-packages`.
-- Runs `configure` from `working-directory` inside `build-directory`, when a `configure` script exists, with
-  the options of `configure-options`.
-- Runs `make -j<CPUs>` with the targets of `make-targets`, or the default target.
-- Runs `make install` with `DESTDIR` set to `install-directory`, when it is set.
-- Writes the result, the build time and the free disk space to the step summary.
-- Packs `install-directory`, or the build directory without it, into `<artifact-name>.tar` and
-  uploads it as the artifact `artifact-name`. The tar file keeps the file modes, which an artifact
-  zip does not.
-
-The shell lines use options that BSD and GNU tools share, and run with the `bash` 3.2 of macOS.
 
 ## Usage
 
@@ -53,7 +38,7 @@ The shell lines use options that BSD and GNU tools share, and run with the `bash
 
 ## Building and contributing
 
-`tests/run.sh` runs the build script on the fixture project in `tests/fixture`.
+Run the tests with `tests/run.sh`.
 
 ## Authors and acknowledgment
 
